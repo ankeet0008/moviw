@@ -1,0 +1,442 @@
+/* ── Google Fonts ─────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap');
+
+@import "tailwindcss";
+
+/* ── Custom Theme (Tailwind v4 @theme) ────────────────── */
+@theme {
+  --color-void: #0A0A0B;
+  --color-carbon: #111113;
+  --color-ash: #1A1A1D;
+  --color-iron: #2A2A2E;
+  --color-smoke: #8A8A8E;
+  --color-stone: #B0AFA8;
+  --color-bone: #E8E6E1;
+  --color-chalk: #F5F5F0;
+  --color-flare: #FF3D2E;
+  --color-ember: #FF5C00;
+  --color-flare-dim: #FF3D2E33;
+
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+/* ── Base Reset & Globals ─────────────────────────────── */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto; /* GSAP handles smooth scroll */
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  color: var(--color-bone);
+  background-color: var(--color-void);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── Selection ────────────────────────────────────────── */
+::selection {
+  background: var(--color-flare);
+  color: var(--color-void);
+}
+
+/* ── Scrollbar ────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-iron);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-smoke);
+}
+
+/* ── Film Grain SVG Filter ────────────────────────────── */
+.film-grain {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+}
+
+/* ── Typography Utilities ─────────────────────────────── */
+.font-display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.text-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 10vw, 11rem);
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.text-section {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 4.5rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.text-card-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* ── Button Styles ────────────────────────────────────── */
+.btn-flare {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background: var(--color-flare);
+  color: var(--color-chalk);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 0% 100%);
+  transition: background 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-flare:hover {
+  background: var(--color-ember);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  color: var(--color-bone);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--color-iron);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-ghost:hover {
+  border-color: var(--color-flare);
+  color: var(--color-flare);
+}
+
+/* ── Poster Hover Effects ─────────────────────────────── */
+.poster-card {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  perspective: 800px;
+}
+
+.poster-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.6) brightness(0.85);
+  transition: filter 0.4s ease;
+}
+
+.poster-card:hover img {
+  filter: saturate(1) brightness(1);
+}
+
+.poster-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(10,10,11,0.6) 100%);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.poster-card:hover::after {
+  opacity: 0.3;
+}
+
+/* ── Vignette Overlay ─────────────────────────────────── */
+.vignette-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60%;
+  background: linear-gradient(to top, var(--color-void) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.vignette-full {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--color-void) 0%, transparent 40%),
+    linear-gradient(to bottom, rgba(10,10,11,0.3) 0%, transparent 30%);
+  pointer-events: none;
+}
+
+/* ── Page Transition Overlay ──────────────────────────── */
+.page-wipe {
+  position: fixed;
+  inset: 0;
+  background: var(--color-flare);
+  z-index: 10000;
+  transform: translateX(-105%) skewX(-5deg);
+  pointer-events: none;
+}
+
+/* ── Preloader ────────────────────────────────────────── */
+.preloader-container {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: var(--color-void);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preloader-text-wrapper {
+  overflow: hidden;
+}
+
+.preloader-text {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 4rem);
+  color: var(--color-chalk);
+  letter-spacing: 0.2em;
+  display: flex;
+}
+
+.preloader-letter {
+  display: inline-block;
+}
+
+/* ── Mobile Responsive Utilities ──────────────────────── */
+@media (max-width: 768px) {
+  .mobile-hide {
+    display: none !important;
+  }
+  
+  .mobile-stack {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .mobile-stack-center {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+  
+  .detail-grid, .checkout-grid {
+    grid-template-columns: 1fr !important;
+    gap: 2rem !important;
+  }
+  
+  .mobile-w-full {
+    width: 100% !important;
+  }
+  
+  .mobile-p-base {
+    padding: 1.5rem 1rem !important;
+  }
+  
+  .mobile-text-center {
+    text-align: center !important;
+  }
+}
+
+/* ── Seat Map ─────────────────────────────────────────── */
+.seat {
+  cursor: pointer;
+  transition: fill 0.15s ease;
+}
+
+.seat-available {
+  fill: var(--color-ash);
+}
+
+.seat-available:hover {
+  fill: var(--color-iron);
+}
+
+.seat-selected {
+  fill: var(--color-flare);
+  filter: drop-shadow(0 0 6px var(--color-flare-dim));
+}
+
+.seat-taken {
+  fill: var(--color-void);
+  stroke: var(--color-iron);
+  stroke-width: 1;
+  cursor: not-allowed;
+}
+
+/* ── Summary Bar ──────────────────────────────────────── */
+.summary-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--color-carbon);
+  border-top: 1px solid var(--color-ash);
+  padding: 1rem 2rem;
+  z-index: 100;
+  transform: translateY(100%);
+}
+
+/* ── Form Inputs ──────────────────────────────────────── */
+.input-underline {
+  width: 100%;
+  padding: 0.75rem 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-iron);
+  color: var(--color-bone);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.input-underline:focus {
+  border-bottom-color: var(--color-flare);
+}
+
+.input-underline::placeholder {
+  color: var(--color-smoke);
+  font-weight: 300;
+}
+
+/* ── Horizontal Scroll Section ────────────────────────── */
+.filmstrip-section {
+  overflow: hidden;
+}
+
+.filmstrip-track {
+  display: flex;
+  gap: 1.5rem;
+  will-change: transform;
+}
+
+/* ── Trailer Modal ────────────────────────────────────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 11, 0.9);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Step Indicator ───────────────────────────────────── */
+.step-node {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  border: 2px solid var(--color-iron);
+  color: var(--color-smoke);
+  transition: all 0.3s ease;
+}
+
+.step-node.active {
+  border-color: var(--color-flare);
+  color: var(--color-chalk);
+  background: var(--color-flare);
+}
+
+.step-node.completed {
+  border-color: var(--color-flare);
+  color: var(--color-flare);
+  background: transparent;
+}
+
+/* ── Ticket ───────────────────────────────────────────── */
+.ticket {
+  background: var(--color-chalk);
+  color: var(--color-void);
+  position: relative;
+  overflow: hidden;
+}
+
+.ticket::before,
+.ticket::after {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: var(--color-void);
+  border-radius: 50%;
+}
+
+.ticket::before {
+  left: -12px;
+  top: 55%;
+}
+
+.ticket::after {
+  right: -12px;
+  top: 55%;
+}
+
+.ticket-tear {
+  width: 100%;
+  height: 2px;
+  border-top: 2px dashed var(--color-smoke);
+  position: absolute;
+  top: 56%;
+  left: 0;
+}
+
+/* ── Responsive Helpers ───────────────────────────────── */
+@media (max-width: 768px) {
+  .text-hero {
+    font-size: clamp(2.5rem, 14vw, 5rem);
+  }
+  
+  .btn-flare {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+  }
+}
