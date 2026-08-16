@@ -5,26 +5,19 @@ import {
   isMovieApiEnabled,
   loadLatestMovieCatalog,
   loadMovieById,
+  searchMovies,
 } from '../data/movies';
 
 export function useMovieCatalog() {
   const [catalog, setCatalog] = useState(() => getStaticCatalog());
-  const [loading, setLoading] = useState(() => isMovieApiEnabled());
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
 
-    if (!isMovieApiEnabled()) {
-      setLoading(false);
-      return undefined;
-    }
-
     loadLatestMovieCatalog()
       .then((nextCatalog) => {
-        if (cancelled) {
-          return;
-        }
-
+        if (cancelled) return;
         setCatalog(nextCatalog);
         setLoading(false);
       })
@@ -48,7 +41,7 @@ export function useMovieCatalog() {
 
 export function useMovieById(id) {
   const [movie, setMovie] = useState(() => getMovieById(id));
-  const [loading, setLoading] = useState(() => !getMovieById(id) && isMovieApiEnabled());
+  const [loading, setLoading] = useState(() => !getMovieById(id));
 
   useEffect(() => {
     let cancelled = false;
@@ -60,20 +53,11 @@ export function useMovieById(id) {
       return undefined;
     }
 
-    if (!isMovieApiEnabled()) {
-      setMovie(null);
-      setLoading(false);
-      return undefined;
-    }
-
     setLoading(true);
 
     loadMovieById(id)
       .then((nextMovie) => {
-        if (cancelled) {
-          return;
-        }
-
+        if (cancelled) return;
         setMovie(nextMovie);
         setLoading(false);
       })
@@ -93,4 +77,14 @@ export function useMovieById(id) {
     movie,
     loading,
   };
+}
+
+export function useMovieSearch(query = '') {
+  const [results, setResults] = useState(() => searchMovies(query));
+
+  useEffect(() => {
+    setResults(searchMovies(query));
+  }, [query]);
+
+  return results;
 }

@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Play, Star, Clock, User, X, ArrowRight } from 'lucide-react';
+import { Play, Star, Clock, User, X, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import TextReveal from '../components/TextReveal';
 import { useMovieById } from '../hooks/useMovies';
 
@@ -16,25 +16,40 @@ export default function MovieDetail() {
 
   if (loading) {
     return (
-      <div style={{ padding: '8rem 3rem', textAlign: 'center' }}>
-        <h1 className="text-section">Loading movie...</h1>
+      <div style={{ minHeight: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '8rem 2rem' }}>
+        <div
+          style={{
+            width: '48px',
+            height: '48px',
+            border: '3px solid rgba(255, 75, 43, 0.2)',
+            borderTopColor: 'var(--color-flare)',
+            borderRadius: '50%',
+            animation: 'spin 1s linear infinite',
+            marginBottom: '1.5rem',
+          }}
+        />
+        <h2 style={{ fontFamily: 'var(--font-display)', letterSpacing: '0.1em', color: 'var(--color-chalk)', fontSize: '1.5rem' }}>
+          LOADING CINEMA EXPERIENCE...
+        </h2>
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       </div>
     );
   }
 
   if (!movie) {
     return (
-      <div style={{ padding: '8rem 3rem', textAlign: 'center' }}>
+      <div style={{ padding: '8rem 3rem', textAlign: 'center', minHeight: '70vh' }}>
         <h1 className="text-section">Movie not found</h1>
+        <p style={{ color: 'var(--color-smoke)', marginTop: '1rem' }}>The requested screening could not be located.</p>
         <Link to="/" className="btn-flare" style={{ marginTop: '2rem', display: 'inline-flex' }}>
-          Back to Home
+          Back to Now Showing
         </Link>
       </div>
     );
   }
 
   return (
-    <div>
+    <div style={{ overflow: 'hidden' }}>
       <ParallaxHero movie={movie} />
       <ContentSection movie={movie} navigate={navigate} />
     </div>
@@ -48,7 +63,6 @@ function ParallaxHero({ movie }) {
   const heroRef = useRef(null);
 
   useGSAP(() => {
-    // Parallax: backdrop moves at 0.5x scroll speed
     gsap.to('.detail-backdrop', {
       y: -120,
       ease: 'none',
@@ -61,13 +75,15 @@ function ParallaxHero({ movie }) {
     });
   }, { scope: heroRef });
 
+  const backdropSrc = movie.backdrop || movie.poster;
+
   return (
     <section
       ref={heroRef}
       style={{
         position: 'relative',
         height: '75vh',
-        minHeight: '500px',
+        minHeight: '520px',
         overflow: 'hidden',
       }}
     >
@@ -77,21 +93,21 @@ function ParallaxHero({ movie }) {
         style={{
           position: 'absolute',
           inset: '-120px 0 0 0',
-          background: movie.backdropGradient,
+          background: movie.backdropGradient || 'linear-gradient(135deg, #141416 0%, #08080a 100%)',
         }}
       >
-        {(movie.backdrop || movie.poster) && (
+        {backdropSrc && (
           <img
-            src={movie.backdrop || movie.poster}
-            alt=""
+            src={backdropSrc}
+            alt={`${movie.title} backdrop`}
             style={{
               position: 'absolute',
               inset: 0,
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              opacity: 0.4,
-              filter: 'saturate(0.5)',
+              opacity: 0.45,
+              filter: 'saturate(0.7) contrast(1.1)',
             }}
           />
         )}
@@ -109,19 +125,49 @@ function ParallaxHero({ movie }) {
         }}
       />
 
+      {/* Atmospheric bottom gradient fade */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'linear-gradient(to bottom, rgba(10,10,11,0.2) 0%, rgba(10,10,11,0.6) 60%, var(--color-void) 100%)',
+          zIndex: 2,
+        }}
+      />
+
       {/* Vignette */}
-      <div className="vignette-full" />
+      <div className="vignette-full" style={{ zIndex: 2 }} />
 
       {/* Title overlapping bottom edge */}
       <div
         className="mobile-p-base"
         style={{
           position: 'absolute',
-          bottom: '-0.5rem',
-          left: '3rem', /* this will be overridden by mobile-p-base padding technically, but wait, position absolute needs left: 0 on mobile */
+          bottom: '1rem',
+          left: '3rem',
+          right: '3rem',
           zIndex: 3,
+          maxWidth: '1200px',
         }}
       >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
+          <span
+            style={{
+              background: 'var(--color-flare)',
+              color: 'var(--color-chalk)',
+              fontFamily: 'var(--font-display)',
+              fontSize: '0.7rem',
+              letterSpacing: '0.15em',
+              padding: '0.2rem 0.6rem',
+              textTransform: 'uppercase',
+            }}
+          >
+            NOW SHOWING
+          </span>
+          <span style={{ color: 'var(--color-ember)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+            <Star size={14} fill="var(--color-ember)" /> {movie.rating}/10
+          </span>
+        </div>
         <TextReveal
           text={movie.title}
           splitMode="chars"
@@ -137,7 +183,7 @@ function ParallaxHero({ movie }) {
    CONTENT SECTION
    ═══════════════════════════════════════════════════════════ */
 function ContentSection({ movie, navigate }) {
-  const [selectedFormat, setSelectedFormat] = useState(movie.formats[0]);
+  const [selectedFormat, setSelectedFormat] = useState(movie.formats?.[0] || '2D');
   const [selectedTime, setSelectedTime] = useState(null);
   const [showTrailer, setShowTrailer] = useState(false);
   const contentRef = useRef(null);
@@ -147,17 +193,22 @@ function ContentSection({ movie, navigate }) {
       y: 40,
       opacity: 0,
       duration: 0.8,
-      delay: 0.6,
+      delay: 0.4,
       ease: 'power3.out',
     });
   }, { scope: contentRef });
+
+  const genreList = Array.isArray(movie.genre) ? movie.genre : ['Film'];
+  const castList = Array.isArray(movie.cast) ? movie.cast : [];
+  const showtimesList = Array.isArray(movie.showtimes) ? movie.showtimes : ['11:00 AM', '2:30 PM', '6:00 PM', '9:30 PM'];
+  const formatsList = Array.isArray(movie.formats) ? movie.formats : ['2D', 'IMAX'];
 
   return (
     <section
       ref={contentRef}
       className="mobile-p-base"
       style={{
-        padding: '3rem',
+        padding: '2rem 3rem 6rem',
         position: 'relative',
         zIndex: 2,
         background: 'var(--color-void)',
@@ -179,12 +230,12 @@ function ContentSection({ movie, navigate }) {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '1.5rem',
+              gap: '1rem',
               marginBottom: '1.5rem',
               flexWrap: 'wrap',
             }}
           >
-            {movie.genre.map((g) => (
+            {genreList.map((g) => (
               <span
                 key={g}
                 style={{
@@ -196,16 +247,17 @@ function ContentSection({ movie, navigate }) {
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
                   color: 'var(--color-smoke)',
+                  background: 'rgba(255,255,255,0.02)',
                 }}
               >
                 {g}
               </span>
             ))}
-            <span style={{ color: 'var(--color-smoke)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-              <Clock size={14} /> {movie.runtime}
+            <span style={{ color: 'var(--color-smoke)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <Clock size={14} color="var(--color-flare)" /> {movie.runtime}
             </span>
-            <span style={{ color: 'var(--color-smoke)', fontSize: '0.8rem' }}>
-              {movie.year}
+            <span style={{ color: 'var(--color-smoke)', fontSize: '0.85rem' }}>
+              Year: <strong style={{ color: 'var(--color-bone)' }}>{movie.year}</strong>
             </span>
           </div>
 
@@ -213,25 +265,25 @@ function ContentSection({ movie, navigate }) {
           <div
             style={{
               fontFamily: 'var(--font-body)',
-              fontSize: '0.85rem',
+              fontSize: '0.9rem',
               fontWeight: 300,
               color: 'var(--color-smoke)',
               marginBottom: '1.5rem',
             }}
           >
-            Directed by <span style={{ color: 'var(--color-bone)', fontWeight: 400 }}>{movie.director}</span>
+            Directed by <span style={{ color: 'var(--color-chalk)', fontWeight: 500 }}>{movie.director}</span>
           </div>
 
           {/* Synopsis */}
           <p
             style={{
               fontFamily: 'var(--font-body)',
-              fontSize: '1rem',
+              fontSize: '1.05rem',
               fontWeight: 300,
               color: 'var(--color-stone)',
-              lineHeight: 1.7,
-              maxWidth: '600px',
-              marginBottom: '2rem',
+              lineHeight: 1.75,
+              maxWidth: '650px',
+              marginBottom: '2.5rem',
             }}
           >
             {movie.synopsis}
@@ -241,86 +293,54 @@ function ContentSection({ movie, navigate }) {
           <button
             className="btn-ghost"
             onClick={() => setShowTrailer(true)}
-            style={{ marginBottom: '3rem' }}
+            style={{
+              marginBottom: '3rem',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.6rem',
+              padding: '0.75rem 1.5rem',
+              border: '1px solid var(--color-iron)',
+              color: 'var(--color-chalk)',
+              cursor: 'pointer',
+              fontSize: '0.9rem',
+              letterSpacing: '0.08em',
+            }}
           >
-            <Play size={16} /> Watch Trailer
+            <Play size={16} fill="var(--color-flare)" color="var(--color-flare)" /> Watch Trailer
           </button>
 
           {/* Cast Strip */}
-          <h3
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: '1.2rem',
-              letterSpacing: '0.15em',
-              color: 'var(--color-bone)',
-              marginBottom: '1rem',
-            }}
-          >
-            CAST
-          </h3>
-          <div
-            style={{
-              display: 'flex',
-              gap: '1.5rem',
-              overflowX: 'auto',
-              paddingBottom: '1rem',
-              scrollbarWidth: 'none',
-            }}
-          >
-            {movie.cast.map((actor) => (
-              <div
-                key={actor.name}
+          {castList.length > 0 && (
+            <div style={{ marginBottom: '3rem' }}>
+              <h3
                 style={{
-                  flex: '0 0 auto',
-                  textAlign: 'center',
-                  cursor: 'default',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '1.2rem',
+                  letterSpacing: '0.15em',
+                  color: 'var(--color-bone)',
+                  marginBottom: '1.25rem',
                 }}
               >
-                {/* Circular cast photo placeholder */}
-                <div
-                  style={{
-                    width: '80px',
-                    height: '80px',
-                    borderRadius: '50%',
-                    background: 'var(--color-ash)',
-                    border: '2px solid var(--color-iron)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 0.5rem',
-                  }}
-                >
-                  <User size={24} color="var(--color-smoke)" />
-                </div>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: '0.75rem',
-                    fontWeight: 500,
-                    color: 'var(--color-bone)',
-                    letterSpacing: '0.03em',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {actor.name}
-                </div>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: '0.65rem',
-                    fontWeight: 300,
-                    color: 'var(--color-smoke)',
-                    marginTop: '0.15rem',
-                  }}
-                >
-                  {actor.role}
-                </div>
+                TOP CAST
+              </h3>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '1.5rem',
+                  overflowX: 'auto',
+                  paddingBottom: '1rem',
+                  scrollbarWidth: 'none',
+                }}
+              >
+                {castList.map((actor, idx) => (
+                  <CastAvatar key={actor.name || idx} actor={actor} />
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          )}
 
           {/* Format Selector */}
-          <div style={{ marginTop: '3rem' }}>
+          <div style={{ marginTop: '1rem' }}>
             <h3
               style={{
                 fontFamily: 'var(--font-display)',
@@ -333,14 +353,14 @@ function ContentSection({ movie, navigate }) {
               FORMAT
             </h3>
             <FormatSelector
-              formats={movie.formats}
+              formats={formatsList}
               selected={selectedFormat}
               onSelect={setSelectedFormat}
             />
           </div>
 
           {/* Showtime Grid */}
-          <div style={{ marginTop: '2rem' }}>
+          <div style={{ marginTop: '2.5rem' }}>
             <h3
               style={{
                 fontFamily: 'var(--font-display)',
@@ -350,56 +370,69 @@ function ContentSection({ movie, navigate }) {
                 marginBottom: '1rem',
               }}
             >
-              SHOWTIMES
+              SELECT SHOWTIME
             </h3>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              {movie.showtimes.map((time) => (
-                <button
-                  key={time}
-                  onClick={() => setSelectedTime(time)}
-                  style={{
-                    padding: '0.6rem 1.2rem',
-                    background: selectedTime === time ? 'var(--color-flare)' : 'transparent',
-                    border: `1px solid ${selectedTime === time ? 'var(--color-flare)' : 'var(--color-iron)'}`,
-                    color: selectedTime === time ? 'var(--color-chalk)' : 'var(--color-bone)',
-                    fontFamily: 'var(--font-body)',
-                    fontSize: '0.85rem',
-                    fontWeight: 400,
-                    cursor: 'pointer',
-                    transition: 'all 0.2s ease',
-                    letterSpacing: '0.03em',
-                  }}
-                >
-                  {time}
-                </button>
-              ))}
+              {showtimesList.map((time) => {
+                const isSelected = selectedTime === time;
+                return (
+                  <button
+                    key={time}
+                    onClick={() => setSelectedTime(time)}
+                    style={{
+                      padding: '0.7rem 1.4rem',
+                      background: isSelected ? 'var(--color-flare)' : 'rgba(26, 26, 29, 0.7)',
+                      border: `1px solid ${isSelected ? 'var(--color-flare)' : 'var(--color-iron)'}`,
+                      color: isSelected ? 'var(--color-chalk)' : 'var(--color-bone)',
+                      fontFamily: 'var(--font-body)',
+                      fontSize: '0.9rem',
+                      fontWeight: isSelected ? 600 : 400,
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                      letterSpacing: '0.04em',
+                      boxShadow: isSelected ? '0 0 15px rgba(255, 75, 43, 0.4)' : 'none',
+                    }}
+                  >
+                    {time}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* SELECT SEATS CTA */}
-          <button
-            className="btn-flare"
-            style={{
-              marginTop: '2.5rem',
-              opacity: selectedTime ? 1 : 0.4,
-              pointerEvents: selectedTime ? 'auto' : 'none',
-            }}
-            onClick={() => selectedTime && navigate(`/seats/${movie.id}`)}
-          >
-            SELECT SEATS <ArrowRight size={18} />
-          </button>
+          <div style={{ marginTop: '3rem', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+            <button
+              className="btn-flare"
+              style={{
+                opacity: selectedTime ? 1 : 0.45,
+                pointerEvents: selectedTime ? 'auto' : 'none',
+                padding: '1rem 2.5rem',
+                fontSize: '1rem',
+              }}
+              onClick={() => selectedTime && navigate(`/seats/${movie.id}`, { state: { showtime: selectedTime, format: selectedFormat } })}
+            >
+              SELECT SEATS <ArrowRight size={18} />
+            </button>
+            {!selectedTime && (
+              <span style={{ fontSize: '0.8rem', color: 'var(--color-smoke)', fontStyle: 'italic' }}>
+                Please select a showtime to proceed
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Right: Large Rating + Poster */}
         <div>
-          {/* Large rating */}
-          <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'baseline', gap: '0.3rem' }}>
+          {/* Large rating badge */}
+          <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'baseline', gap: '0.4rem' }}>
             <span
               style={{
                 fontFamily: 'var(--font-display)',
-                fontSize: '5rem',
+                fontSize: '5.5rem',
                 lineHeight: 0.9,
                 color: 'var(--color-chalk)',
+                letterSpacing: '-0.02em',
               }}
             >
               {movie.rating}
@@ -407,7 +440,7 @@ function ContentSection({ movie, navigate }) {
             <span
               style={{
                 fontFamily: 'var(--font-body)',
-                fontSize: '1.2rem',
+                fontSize: '1.3rem',
                 fontWeight: 300,
                 color: 'var(--color-smoke)',
               }}
@@ -415,23 +448,26 @@ function ContentSection({ movie, navigate }) {
               /10
             </span>
             <Star
-              size={20}
+              size={24}
               fill="var(--color-ember)"
               color="var(--color-ember)"
-              style={{ marginLeft: '0.5rem' }}
+              style={{ marginLeft: '0.6rem' }}
             />
           </div>
 
-          {/* Poster with slight rotation */}
+          {/* Poster with 3D tilt presentation */}
           <div
             style={{
               width: '100%',
-              height: '450px',
-              background: movie.posterGradient,
-              transform: 'rotate(-2deg)',
-              boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
+              maxWidth: '380px',
+              height: '520px',
+              background: movie.posterGradient || 'linear-gradient(160deg, #1a1a1e 0%, #0a0a0c 100%)',
+              transform: 'rotate(-1.5deg)',
+              boxShadow: '0 25px 60px rgba(0,0,0,0.8), 0 0 30px rgba(255, 75, 43, 0.08)',
               position: 'relative',
               overflow: 'hidden',
+              borderRadius: '3px',
+              border: '1px solid rgba(255,255,255,0.06)',
             }}
           >
             {movie.poster && (
@@ -454,8 +490,8 @@ function ContentSection({ movie, navigate }) {
                 bottom: 0,
                 left: 0,
                 right: 0,
-                padding: '3rem 1.5rem 1.5rem',
-                background: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%)',
+                padding: '3.5rem 1.5rem 1.5rem',
+                background: 'linear-gradient(to top, rgba(10,10,11,0.95) 0%, rgba(10,10,11,0.5) 60%, transparent 100%)',
               }}
             >
               <div
@@ -463,7 +499,8 @@ function ContentSection({ movie, navigate }) {
                   fontFamily: 'var(--font-display)',
                   fontSize: '2rem',
                   color: 'var(--color-chalk)',
-                  lineHeight: 1,
+                  lineHeight: 1.1,
+                  textTransform: 'uppercase',
                 }}
               >
                 {movie.title}
@@ -471,9 +508,9 @@ function ContentSection({ movie, navigate }) {
               <div
                 style={{
                   fontFamily: 'var(--font-body)',
-                  fontSize: '0.75rem',
+                  fontSize: '0.8rem',
                   color: 'var(--color-smoke)',
-                  marginTop: '0.3rem',
+                  marginTop: '0.4rem',
                   fontStyle: 'italic',
                   fontWeight: 300,
                 }}
@@ -492,7 +529,100 @@ function ContentSection({ movie, navigate }) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   FORMAT SELECTOR — Animated pill toggle
+   CAST AVATAR WITH HEADSHOT & FALLBACK
+   ═══════════════════════════════════════════════════════════ */
+function CastAvatar({ actor }) {
+  const [photoError, setPhotoError] = useState(false);
+  const initials = (actor.name || '')
+    .split(' ')
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join('');
+
+  return (
+    <div
+      style={{
+        flex: '0 0 auto',
+        textAlign: 'center',
+        cursor: 'default',
+        width: '88px',
+      }}
+    >
+      <div
+        style={{
+          width: '76px',
+          height: '76px',
+          borderRadius: '50%',
+          background: 'var(--color-ash)',
+          border: '2px solid var(--color-iron)',
+          overflow: 'hidden',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          margin: '0 auto 0.6rem',
+          position: 'relative',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
+        }}
+      >
+        {actor.photo && !photoError ? (
+          <img
+            src={actor.photo}
+            alt={actor.name}
+            onError={() => setPhotoError(true)}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+          />
+        ) : (
+          <div
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: '1.1rem',
+              color: 'var(--color-smoke)',
+              letterSpacing: '0.05em',
+            }}
+          >
+            {initials || <User size={22} color="var(--color-smoke)" />}
+          </div>
+        )}
+      </div>
+      <div
+        style={{
+          fontFamily: 'var(--font-body)',
+          fontSize: '0.75rem',
+          fontWeight: 500,
+          color: 'var(--color-bone)',
+          letterSpacing: '0.02em',
+          lineHeight: 1.2,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {actor.name}
+      </div>
+      <div
+        style={{
+          fontFamily: 'var(--font-body)',
+          fontSize: '0.65rem',
+          fontWeight: 300,
+          color: 'var(--color-smoke)',
+          marginTop: '0.2rem',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {actor.role}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FORMAT SELECTOR
    ═══════════════════════════════════════════════════════════ */
 function FormatSelector({ formats, selected, onSelect }) {
   const containerRef = useRef(null);
@@ -508,7 +638,7 @@ function FormatSelector({ formats, selected, onSelect }) {
     gsap.to(indicatorRef.current, {
       x: activeBtn.offsetLeft,
       width: activeBtn.offsetWidth,
-      duration: 0.4,
+      duration: 0.35,
       ease: 'back.out(1.7)',
     });
   }, { scope: containerRef, dependencies: [selected] });
@@ -521,9 +651,9 @@ function FormatSelector({ formats, selected, onSelect }) {
         position: 'relative',
         background: 'var(--color-ash)',
         padding: '4px',
+        border: '1px solid var(--color-iron)',
       }}
     >
-      {/* Sliding indicator */}
       <div
         ref={indicatorRef}
         style={{
@@ -545,7 +675,7 @@ function FormatSelector({ formats, selected, onSelect }) {
           style={{
             position: 'relative',
             zIndex: 1,
-            padding: '0.5rem 1.5rem',
+            padding: '0.5rem 1.6rem',
             background: 'transparent',
             border: 'none',
             fontFamily: 'var(--font-display)',
@@ -564,7 +694,7 @@ function FormatSelector({ formats, selected, onSelect }) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   TRAILER MODAL
+   TRAILER MODAL (Playable YouTube HD Player)
    ═══════════════════════════════════════════════════════════ */
 function TrailerModal({ onClose, movie }) {
   const modalRef = useRef(null);
@@ -576,9 +706,9 @@ function TrailerModal({ onClose, movie }) {
       ease: 'power3.out',
     });
     gsap.from('.modal-content', {
-      scale: 0.9,
+      scale: 0.92,
       opacity: 0,
-      duration: 0.4,
+      duration: 0.35,
       delay: 0.1,
       ease: 'power3.out',
     });
@@ -592,52 +722,79 @@ function TrailerModal({ onClose, movie }) {
     });
   };
 
+  // If movie has a defined youtubeId use it, otherwise fall back to search query embed
+  const youtubeEmbedUrl = movie.youtubeId
+    ? `https://www.youtube-nocookie.com/embed/${movie.youtubeId}?autoplay=1&rel=0`
+    : `https://www.youtube-nocookie.com/embed?listType=search&list=${encodeURIComponent(movie.title + ' official trailer')}&autoplay=1`;
+
   return (
-    <div ref={modalRef} className="modal-backdrop" onClick={handleClose}>
+    <div
+      ref={modalRef}
+      className="modal-backdrop"
+      onClick={handleClose}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        backgroundColor: 'rgba(0, 0, 0, 0.88)',
+        backdropFilter: 'blur(8px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1000,
+        padding: '2rem',
+      }}
+    >
       <div
         className="modal-content"
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: '80vw',
-          maxWidth: '900px',
+          width: '90vw',
+          maxWidth: '960px',
           aspectRatio: '16/9',
           background: 'var(--color-carbon)',
           position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          borderRadius: '4px',
+          overflow: 'hidden',
+          boxShadow: '0 25px 80px rgba(0,0,0,0.9), 0 0 40px rgba(255, 75, 43, 0.2)',
+          border: '1px solid var(--color-iron)',
         }}
       >
         <button
           onClick={handleClose}
           style={{
             position: 'absolute',
-            top: '-3rem',
-            right: 0,
-            background: 'none',
-            border: 'none',
+            top: '1rem',
+            right: '1rem',
+            background: 'rgba(0,0,0,0.7)',
+            border: '1px solid var(--color-iron)',
+            borderRadius: '50%',
+            width: '36px',
+            height: '36px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             color: 'var(--color-chalk)',
             cursor: 'pointer',
+            zIndex: 10,
+            transition: 'background 0.2s',
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-flare)')}
+          onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(0,0,0,0.7)')}
         >
-          <X size={24} />
+          <X size={20} />
         </button>
 
-        {/* Placeholder for trailer */}
-        <div style={{ textAlign: 'center' }}>
-          <Play size={48} color="var(--color-flare)" />
-          <p
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: '1.2rem',
-              letterSpacing: '0.1em',
-              color: 'var(--color-smoke)',
-              marginTop: '1rem',
-            }}
-          >
-            {movie.title} — OFFICIAL TRAILER
-          </p>
-        </div>
+        <iframe
+          src={youtubeEmbedUrl}
+          title={`${movie.title} Official Trailer`}
+          style={{
+            width: '100%',
+            height: '100%',
+            border: 'none',
+          }}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+        />
       </div>
     </div>
   );

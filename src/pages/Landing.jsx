@@ -62,6 +62,11 @@ function HeroSection({ featured }) {
     });
   }, { scope: heroRef });
 
+  if (!featured) return null;
+
+  const genres = Array.isArray(featured.genre) ? featured.genre : ['Film'];
+  const showtimes = Array.isArray(featured.showtimes) ? featured.showtimes : ['10:00 AM', '1:30 PM', '5:00 PM', '8:30 PM'];
+
   return (
     <section
       ref={heroRef}
@@ -81,7 +86,7 @@ function HeroSection({ featured }) {
         style={{
           position: 'absolute',
           inset: '-60px 0 0 0',
-          background: featured.backdropGradient,
+          background: featured.backdropGradient || 'linear-gradient(135deg, #1a0510 0%, #0a0a2d 100%)',
           zIndex: 0,
         }}
       >
@@ -137,7 +142,7 @@ function HeroSection({ featured }) {
             marginBottom: '1rem',
           }}
         >
-          {featured.genre.map((g) => (
+          {genres.map((g) => (
             <span
               key={g}
               style={{
@@ -215,7 +220,7 @@ function HeroSection({ featured }) {
           {/* Showtime pills */}
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
             <Clock size={14} color="var(--color-smoke)" />
-            {featured.showtimes.slice(0, 3).map((time) => (
+            {showtimes.slice(0, 3).map((time) => (
               <span
                 key={time}
                 style={{
@@ -232,15 +237,17 @@ function HeroSection({ featured }) {
                 {time}
               </span>
             ))}
-            <span
-              style={{
-                fontFamily: 'var(--font-body)',
-                fontSize: '0.7rem',
-                color: 'var(--color-smoke)',
-              }}
-            >
-              +{featured.showtimes.length - 3} more
-            </span>
+            {showtimes.length > 3 && (
+              <span
+                style={{
+                  fontFamily: 'var(--font-body)',
+                  fontSize: '0.7rem',
+                  color: 'var(--color-smoke)',
+                }}
+              >
+                +{showtimes.length - 3} more
+              </span>
+            )}
           </div>
         </div>
       </div>

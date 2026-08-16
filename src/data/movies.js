@@ -1,30 +1,31 @@
-// EOS Cinemas — Mock Movie Data
-// Poster images use generated gradients as placeholders for cinematic posters
+// EOS Cinemas — Movie Data & Live Free API Integration
+// Integrated with free movie API & high-resolution TMDB media
 
+const FREE_API_BASE_URL = 'https://jsonfakery.com/movies/paginated';
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p';
-const DEFAULT_SHOWTIMES = ['10:00 AM', '1:30 PM', '5:00 PM', '8:30 PM'];
-const DEFAULT_FORMATS = ['2D', 'IMAX'];
+
+const DEFAULT_SHOWTIMES = ['10:30 AM', '1:45 PM', '5:15 PM', '8:45 PM', '11:15 PM'];
+const DEFAULT_FORMATS = ['2D', '3D', 'IMAX'];
 
 const movieDetailCache = new Map();
 let latestCatalogPromise = null;
-let genreMapPromise = null;
 let latestCatalogCache = null;
 
-const MOVIES = [
+export const CURATED_MOVIES = [
   {
     id: 'spiderman-brand-new-day',
     title: 'Spider-Man: Brand New Day',
     tagline: 'Every ending is a new beginning.',
     year: 2026,
     genre: ['Action', 'Sci-Fi', 'Adventure'],
-    rating: 9.2,
+    rating: 9.3,
     runtime: '2h 28m',
     director: 'Jon Watts',
     synopsis: 'After the multiverse collapse, Peter Parker must rebuild his life from scratch — no allies, no identity, no safety net. When a new symbiote threat emerges from the fractures between realities, Spider-Man faces his most personal battle yet: proving that a hero is defined not by who knows his name, but by who he chooses to save.',
     cast: [
-      { name: 'Tom Holland', role: 'Peter Parker / Spider-Man', photo: null },
-      { name: 'Zendaya', role: 'MJ', photo: null },
+      { name: 'Tom Holland', role: 'Peter Parker / Spider-Man', photo: 'https://image.tmdb.org/t/p/w185/2qhA1oUN40944Wm989OU0fxe40W.jpg' },
+      { name: 'Zendaya', role: 'MJ', photo: 'https://image.tmdb.org/t/p/w185/r3A7dr7r6v4uTf7j4X1f1a5z2mF.jpg' },
       { name: 'Jacob Batalon', role: 'Ned Leeds', photo: null },
       { name: 'Marisa Tomei', role: 'Aunt May', photo: null },
       { name: 'Tony Revolori', role: 'Flash Thompson', photo: null },
@@ -34,279 +35,266 @@ const MOVIES = [
     showtimes: ['10:00 AM', '12:45 PM', '3:30 PM', '6:15 PM', '9:00 PM', '11:30 PM'],
     poster: '/spidermanbrnad new day.jpg',
     backdrop: '/spiderman brand new day horizoontal.jpg',
-    posterGradient: 'linear-gradient(to bottom right, #1A1A1A, #0A0A0B)',
+    posterGradient: 'linear-gradient(160deg, #1a0510 0%, #2d0a0a 40%, #0d1b3a 100%)',
     backdropGradient: 'linear-gradient(135deg, #1a0510 0%, #2d0a0a 25%, #4a1020 50%, #0d1b3a 80%, #0a0a2d 100%)',
     featured: true,
+    youtubeId: 'FdhnvXb8LmA',
+    source: 'curated',
   },
   {
-    id: 'hollow-ground',
-    title: 'Hollow Ground',
-    tagline: 'The earth remembers what we bury.',
-    year: 2026,
-    genre: ['Horror', 'Drama'],
-    rating: 7.9,
-    runtime: '1h 54m',
-    director: 'Jordan Peele',
-    synopsis: 'A family inherits farmland in rural Georgia, only to discover that the soil itself holds the trauma of generations. At night, the ground speaks. And it wants acknowledgment.',
-    cast: [
-      { name: 'Daniel Kaluuya', role: 'James Okonkwo', photo: null },
-      { name: 'Lupita Nyong\'o', role: 'Amara Okonkwo', photo: null },
-      { name: 'Keke Palmer', role: 'Tessa', photo: null },
-      { name: 'Colman Domingo', role: 'Elder Thomas', photo: null },
-    ],
-    formats: ['2D', 'IMAX'],
-    showtimes: ['11:00 AM', '2:30 PM', '5:45 PM', '9:00 PM'],
-    posterGradient: 'linear-gradient(170deg, #1a0a00 0%, #3d1c02 40%, #5e2c04 80%, #1a0a00 100%)',
-    backdropGradient: 'linear-gradient(145deg, #1a0a00 0%, #3d1c02 50%, #2a1200 100%)',
-    featured: false,
-  },
-  {
-    id: 'glass-aria',
-    title: 'Glass Aria',
-    tagline: 'Her silence was the loudest song.',
-    year: 2026,
-    genre: ['Drama', 'Music'],
-    rating: 9.1,
-    runtime: '2h 06m',
-    director: 'Celine Sciamma',
-    synopsis: 'A deaf opera composer in 1920s Vienna creates symphonies she will never hear, performed by the woman she secretly loves. A story about art, desire, and the spaces between sound and silence.',
-    cast: [
-      { name: 'Lily Gladstone', role: 'Margit Schreiber', photo: null },
-      { name: 'Léa Seydoux', role: 'Helena Voss', photo: null },
-      { name: 'Cate Blanchett', role: 'Empress', photo: null },
-      { name: 'Timothée Chalamet', role: 'Anton', photo: null },
-    ],
-    formats: ['2D'],
-    showtimes: ['12:00 PM', '3:30 PM', '6:15 PM', '9:30 PM'],
-    posterGradient: 'linear-gradient(155deg, #1a1423 0%, #2d1b3d 35%, #4a2c6e 70%, #231528 100%)',
-    backdropGradient: 'linear-gradient(140deg, #1a1423 0%, #2d1b3d 40%, #4a2c6e 100%)',
-    featured: false,
-  },
-  {
-    id: 'iron-meridian',
-    title: 'Iron Meridian',
-    tagline: 'The last train runs at midnight.',
-    year: 2026,
-    genre: ['Action', 'Thriller'],
-    rating: 8.3,
-    runtime: '2h 24m',
-    director: 'Bong Joon-ho',
-    synopsis: 'Aboard a hyper-speed transcontinental train, a disgraced engineer discovers the AI controlling the journey has been compromised. 200 passengers. 4,000 miles. No stops.',
-    cast: [
-      { name: 'Song Kang-ho', role: 'Park Min-jae', photo: null },
-      { name: 'Dev Patel', role: 'Arjun Mehta', photo: null },
-      { name: 'Mia Goth', role: 'Vera', photo: null },
-      { name: 'Steven Yeun', role: 'Agent Cho', photo: null },
-    ],
-    formats: ['2D', '3D', 'IMAX'],
-    showtimes: ['10:00 AM', '1:00 PM', '4:30 PM', '7:00 PM', '10:00 PM'],
-    posterGradient: 'linear-gradient(165deg, #0a0f1a 0%, #1a2744 40%, #2b3e66 70%, #0d1422 100%)',
-    backdropGradient: 'linear-gradient(150deg, #0a0f1a 0%, #1a2744 50%, #2b3e66 100%)',
-    featured: false,
-  },
-  {
-    id: 'neon-cathedral',
-    title: 'Neon Cathedral',
-    tagline: 'Pray in color.',
-    year: 2026,
-    genre: ['Neo-Noir', 'Crime'],
-    rating: 8.5,
-    runtime: '2h 11m',
-    director: 'Nicolas Winding Refn',
-    synopsis: 'In a rain-soaked Tokyo district controlled by rival syndicates, a mute bartender becomes an unwilling witness to a murder that unravels the city\'s most protected secret.',
-    cast: [
-      { name: 'Hiroyuki Sanada', role: 'Kenji', photo: null },
-      { name: 'Zendaya', role: 'Luna', photo: null },
-      { name: 'Mads Mikkelsen', role: 'The Dane', photo: null },
-      { name: 'Rinko Kikuchi', role: 'Yuki', photo: null },
-    ],
-    formats: ['2D', 'IMAX'],
-    showtimes: ['11:30 AM', '3:00 PM', '6:30 PM', '9:45 PM'],
-    posterGradient: 'linear-gradient(175deg, #0a001a 0%, #1a0033 30%, #330066 60%, #ff003c22 100%)',
-    backdropGradient: 'linear-gradient(160deg, #0a001a 0%, #1a0033 40%, #330066 80%, #0a001a 100%)',
-    featured: false,
-  },
-  {
-    id: 'salt-and-bone',
-    title: 'Salt & Bone',
-    tagline: 'The sea takes what it\'s owed.',
-    year: 2026,
-    genre: ['Adventure', 'Drama'],
-    rating: 7.6,
-    runtime: '1h 48m',
-    director: 'Chloé Zhao',
-    synopsis: 'A marine biologist and an Inuit elder form an unlikely bond as they track a mythical whale across the melting Arctic — a creature whose song may hold the key to reversing ecological collapse.',
-    cast: [
-      { name: 'Barry Keoghan', role: 'Dr. Fenn', photo: null },
-      { name: 'Tantoo Cardinal', role: 'Sedna', photo: null },
-      { name: 'Paul Mescal', role: 'Callum', photo: null },
-    ],
-    formats: ['2D', '3D'],
-    showtimes: ['12:30 PM', '4:00 PM', '7:15 PM'],
-    posterGradient: 'linear-gradient(160deg, #0a1a1f 0%, #15303a 40%, #1e4d5e 70%, #0a1a1f 100%)',
-    backdropGradient: 'linear-gradient(145deg, #0a1a1f 0%, #15303a 50%, #1e4d5e 100%)',
-    featured: false,
-  },
-  {
-    id: 'phantom-frequency',
-    title: 'Phantom Frequency',
-    tagline: 'Some signals should never be answered.',
-    year: 2026,
-    genre: ['Sci-Fi', 'Horror'],
-    rating: 7.4,
-    runtime: '1h 52m',
-    director: 'Alex Garland',
-    synopsis: 'A radio astronomer intercepts a repeating signal from deep space. When she decodes it, she realizes it\'s not a message from aliens — it\'s a warning from humanity\'s own future.',
-    cast: [
-      { name: 'Jessie Buckley', role: 'Dr. Nora Vasquez', photo: null },
-      { name: 'John Boyega', role: 'Captain West', photo: null },
-      { name: 'Mark Rylance', role: 'Professor Marsh', photo: null },
-    ],
-    formats: ['2D', 'IMAX'],
-    showtimes: ['1:00 PM', '4:45 PM', '8:00 PM', '11:00 PM'],
-    posterGradient: 'linear-gradient(170deg, #000a14 0%, #001428 40%, #002244 70%, #000a14 100%)',
-    backdropGradient: 'linear-gradient(155deg, #000a14 0%, #001428 50%, #002244 100%)',
-    featured: false,
-  },
-  {
-    id: 'the-weight-of-light',
-    title: 'The Weight of Light',
-    tagline: 'Some truths are too heavy to hold.',
-    year: 2026,
-    genre: ['Drama'],
+    id: 'deadpool-and-wolverine',
+    title: 'Deadpool & Wolverine',
+    tagline: 'Come together.',
+    year: 2024,
+    genre: ['Action', 'Comedy', 'Sci-Fi'],
     rating: 8.9,
-    runtime: '2h 32m',
-    director: 'Barry Jenkins',
-    synopsis: 'Three generations of a Jamaican-American family confront the unspoken grief that has silently shaped their lives, told across three decades in Miami.',
+    runtime: '2h 08m',
+    director: 'Shawn Levy',
+    synopsis: 'A listless Wade Wilson toils away in civilian life with his days as the morally flexible mercenary Deadpool behind him. But when his homeworld faces an existential threat, Wade must reluctantly suit-up again with an even more reluctant Wolverine.',
     cast: [
-      { name: 'Viola Davis', role: 'Mama Grace', photo: null },
-      { name: 'Jonathan Majors', role: 'David', photo: null },
-      { name: 'Storm Reid', role: 'Young Celeste', photo: null },
-      { name: 'Brian Tyree Henry', role: 'Uncle Roy', photo: null },
-    ],
-    formats: ['2D'],
-    showtimes: ['11:00 AM', '2:00 PM', '5:30 PM', '8:30 PM'],
-    posterGradient: 'linear-gradient(150deg, #1a0f05 0%, #2d1a0a 35%, #4a2d15 65%, #1a0f05 100%)',
-    backdropGradient: 'linear-gradient(140deg, #1a0f05 0%, #2d1a0a 50%, #4a2d15 100%)',
-    featured: false,
-  },
-  {
-    id: 'chrome-saints',
-    title: 'Chrome Saints',
-    tagline: 'Redemption runs on diesel.',
-    year: 2026,
-    genre: ['Action', 'Sci-Fi'],
-    rating: 7.8,
-    runtime: '2h 01m',
-    director: 'George Miller',
-    synopsis: 'In a post-collapse American Southwest, a band of rogue mechanics rebuild forbidden machines to outrun the corporate militia that has banned all private vehicles.',
-    cast: [
-      { name: 'Pedro Pascal', role: 'Santos', photo: null },
-      { name: 'Jenna Ortega', role: 'Ria', photo: null },
-      { name: 'Idris Elba', role: 'The Bishop', photo: null },
-      { name: 'Anya Taylor-Joy', role: 'Circuit', photo: null },
+      { name: 'Ryan Reynolds', role: 'Wade Wilson / Deadpool', photo: null },
+      { name: 'Hugh Jackman', role: 'Logan / Wolverine', photo: null },
+      { name: 'Emma Corrin', role: 'Cassandra Nova', photo: null },
+      { name: 'Matthew Macfadyen', role: 'Mr. Paradox', photo: null },
+      { name: 'Dafne Keen', role: 'Laura / X-23', photo: null },
+      { name: 'Morena Baccarin', role: 'Vanessa', photo: null },
     ],
     formats: ['2D', '3D', 'IMAX'],
-    showtimes: ['10:15 AM', '1:30 PM', '5:00 PM', '8:00 PM', '11:15 PM'],
-    posterGradient: 'linear-gradient(165deg, #1a1005 0%, #332008 40%, #4d3010 70%, #1a1005 100%)',
-    backdropGradient: 'linear-gradient(150deg, #1a1005 0%, #332008 50%, #4d3010 100%)',
+    showtimes: ['11:00 AM', '2:15 PM', '5:30 PM', '8:45 PM', '11:45 PM'],
+    poster: 'https://image.tmdb.org/t/p/w780/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/w1280/yDHYTfA3R0jFYba16jBB1ef8oIt.jpg',
+    posterGradient: 'linear-gradient(160deg, #3d0505 0%, #1a0505 50%, #0a0a0b 100%)',
+    backdropGradient: 'linear-gradient(145deg, #3d0505 0%, #1a0505 40%, #08080a 100%)',
     featured: false,
+    youtubeId: '73_1biulkYk',
+    source: 'curated',
   },
   {
-    id: 'still-water-deep',
-    title: 'Still Water, Deep',
-    tagline: 'What lies beneath the silence.',
-    year: 2026,
-    genre: ['Psychological Thriller'],
-    rating: 8.1,
-    runtime: '1h 58m',
-    director: 'Park Chan-wook',
-    synopsis: 'A translator at a diplomatic summit begins hearing a voice in the earpiece that isn\'t part of any conversation. It\'s guiding her to uncover a conspiracy that implicates everyone in the room — including herself.',
+    id: 'oppenheimer',
+    title: 'Oppenheimer',
+    tagline: 'The world forever changes.',
+    year: 2023,
+    genre: ['Drama', 'History', 'Biography'],
+    rating: 9.1,
+    runtime: '3h 00m',
+    director: 'Christopher Nolan',
+    synopsis: 'The story of J. Robert Oppenheimer’s role in the development of the atomic bomb during World War II, exploring the moral and geopolitical weight of creating the ultimate weapon of destruction.',
     cast: [
-      { name: 'Tang Wei', role: 'Yun-seo', photo: null },
-      { name: 'Benedict Cumberbatch', role: 'Ambassador Hartley', photo: null },
-      { name: 'Park Seo-joon', role: 'Agent Park', photo: null },
+      { name: 'Cillian Murphy', role: 'J. Robert Oppenheimer', photo: null },
+      { name: 'Emily Blunt', role: 'Katherine Oppenheimer', photo: null },
+      { name: 'Matt Damon', role: 'Leslie Groves', photo: null },
+      { name: 'Robert Downey Jr.', role: 'Lewis Strauss', photo: null },
+      { name: 'Florence Pugh', role: 'Jean Tatlock', photo: null },
+      { name: 'Josh Hartnett', role: 'Ernest Lawrence', photo: null },
     ],
-    formats: ['2D'],
-    showtimes: ['12:00 PM', '3:00 PM', '6:00 PM', '9:15 PM'],
-    posterGradient: 'linear-gradient(155deg, #0a0a14 0%, #14142a 40%, #1e1e44 70%, #0a0a14 100%)',
-    backdropGradient: 'linear-gradient(145deg, #0a0a14 0%, #14142a 50%, #1e1e44 100%)',
+    formats: ['2D', 'IMAX'],
+    showtimes: ['10:15 AM', '2:00 PM', '6:00 PM', '9:45 PM'],
+    poster: 'https://image.tmdb.org/t/p/w780/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/w1280/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg',
+    posterGradient: 'linear-gradient(160deg, #2b1205 0%, #4a2107 45%, #0d0602 100%)',
+    backdropGradient: 'linear-gradient(145deg, #2b1205 0%, #4a2107 50%, #0d0602 100%)',
     featured: false,
+    youtubeId: 'uYPbbksJxIg',
+    source: 'curated',
   },
   {
-    id: 'vermillion',
-    title: 'Vermillion',
-    tagline: 'Paint over the past.',
-    year: 2026,
-    genre: ['Romance', 'Drama'],
-    rating: 8.4,
-    runtime: '2h 05m',
-    director: 'Wong Kar-wai',
-    synopsis: 'Two aging painters in Hong Kong, separated by a decades-old misunderstanding, find themselves in the same gallery retrospective. Over one weekend, they must choose between pride and the love they abandoned.',
+    id: 'the-batman',
+    title: 'The Batman',
+    tagline: 'Unmask the truth.',
+    year: 2022,
+    genre: ['Action', 'Crime', 'Drama'],
+    rating: 8.7,
+    runtime: '2h 56m',
+    director: 'Matt Reeves',
+    synopsis: 'In his second year of fighting crime, Batman uncovers corruption in Gotham City that connects to his own family while facing a serial killer known as the Riddler.',
     cast: [
-      { name: 'Tony Leung', role: 'Mr. Lam', photo: null },
-      { name: 'Maggie Cheung', role: 'Mrs. Cheung', photo: null },
-      { name: 'Greta Lee', role: 'The Curator', photo: null },
+      { name: 'Robert Pattinson', role: 'Bruce Wayne / Batman', photo: null },
+      { name: 'Zoë Kravitz', role: 'Selina Kyle / Catwoman', photo: null },
+      { name: 'Paul Dano', role: 'Edward Nashton / Riddler', photo: null },
+      { name: 'Jeffrey Wright', role: 'James Gordon', photo: null },
+      { name: 'John Turturro', role: 'Carmine Falcone', photo: null },
+      { name: 'Colin Farrell', role: 'Oswald Cobblepot / Penguin', photo: null },
     ],
-    formats: ['2D'],
-    showtimes: ['1:30 PM', '4:30 PM', '7:00 PM', '10:00 PM'],
-    posterGradient: 'linear-gradient(160deg, #1a0505 0%, #3d0a0a 35%, #661414 65%, #1a0505 100%)',
-    backdropGradient: 'linear-gradient(140deg, #1a0505 0%, #3d0a0a 50%, #661414 100%)',
+    formats: ['2D', 'IMAX'],
+    showtimes: ['11:30 AM', '3:15 PM', '7:00 PM', '10:30 PM'],
+    poster: 'https://image.tmdb.org/t/p/w780/74xTEgt7R36Fpooo50r9T25onhq.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/w1280/b0PlSFdDwbyK0cf5RxwDpaOJQvQ.jpg',
+    posterGradient: 'linear-gradient(160deg, #1a0505 0%, #290a0a 45%, #080808 100%)',
+    backdropGradient: 'linear-gradient(145deg, #1a0505 0%, #290a0a 50%, #080808 100%)',
     featured: false,
+    youtubeId: 'mqqft2x_Aa4',
+    source: 'curated',
   },
   {
-    id: 'skyline-fracture',
-    title: 'Skyline Fracture',
-    tagline: 'Cities fall. People rise.',
-    year: 2026,
-    genre: ['Disaster', 'Drama'],
-    rating: 7.3,
-    runtime: '2h 15m',
+    id: 'interstellar',
+    title: 'Interstellar (10th Anniversary)',
+    tagline: 'Mankind was born on Earth. It was never meant to die here.',
+    year: 2024,
+    genre: ['Sci-Fi', 'Adventure', 'Drama'],
+    rating: 9.4,
+    runtime: '2h 49m',
+    director: 'Christopher Nolan',
+    synopsis: 'A team of explorers travel through a wormhole in space in an attempt to ensure humanity’s survival as Earth faces agricultural collapse. Experience the modern masterpiece back on the giant IMAX screen.',
+    cast: [
+      { name: 'Matthew McConaughey', role: 'Joseph Cooper', photo: null },
+      { name: 'Anne Hathaway', role: 'Dr. Amelia Brand', photo: null },
+      { name: 'Jessica Chastain', role: 'Murphy Cooper', photo: null },
+      { name: 'Michael Caine', role: 'Professor John Brand', photo: null },
+      { name: 'Matt Damon', role: 'Dr. Mann', photo: null },
+      { name: 'Timothée Chalamet', role: 'Young Tom Cooper', photo: 'https://image.tmdb.org/t/p/w185/BE2sdjpgsa2rNTFa66f7upkaOP.jpg' },
+    ],
+    formats: ['2D', 'IMAX'],
+    showtimes: ['12:00 PM', '3:45 PM', '7:30 PM', '11:00 PM'],
+    poster: 'https://image.tmdb.org/t/p/w780/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/w1280/xJHokMbljvjADYdit5fK5VQsXEG.jpg',
+    posterGradient: 'linear-gradient(160deg, #091726 0%, #152d47 45%, #050b12 100%)',
+    backdropGradient: 'linear-gradient(145deg, #091726 0%, #152d47 50%, #050b12 100%)',
+    featured: false,
+    youtubeId: 'zSWdZVtXT7E',
+    source: 'curated',
+  },
+  {
+    id: 'dune-part-two',
+    title: 'Dune: Part Two',
+    tagline: 'Long live the fighters.',
+    year: 2024,
+    genre: ['Sci-Fi', 'Adventure', 'Action'],
+    rating: 9.2,
+    runtime: '2h 46m',
     director: 'Denis Villeneuve',
-    synopsis: 'When a catastrophic seismic event splits a megacity in half, an architect and a paramedic on opposite sides of the rift must find each other before the second quake hits.',
+    synopsis: 'Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the universe, he endeavors to prevent a terrible future.',
     cast: [
-      { name: 'Mahershala Ali', role: 'Omar Reed', photo: null },
-      { name: 'Ana de Armas', role: 'Elena Cruz', photo: null },
-      { name: 'Ke Huy Quan', role: 'Dr. Ngo', photo: null },
-      { name: 'Jharrel Jerome', role: 'Dante', photo: null },
+      { name: 'Timothée Chalamet', role: 'Paul Atreides', photo: 'https://image.tmdb.org/t/p/w185/BE2sdjpgsa2rNTFa66f7upkaOP.jpg' },
+      { name: 'Zendaya', role: 'Chani', photo: 'https://image.tmdb.org/t/p/w185/r3A7dr7r6v4uTf7j4X1f1a5z2mF.jpg' },
+      { name: 'Rebecca Ferguson', role: 'Lady Jessica', photo: null },
+      { name: 'Javier Bardem', role: 'Stilgar', photo: null },
+      { name: 'Josh Brolin', role: 'Gurney Halleck', photo: null },
+      { name: 'Austin Butler', role: 'Feyd-Rautha Harkonnen', photo: null },
     ],
     formats: ['2D', '3D', 'IMAX'],
-    showtimes: ['10:00 AM', '1:15 PM', '4:45 PM', '7:30 PM', '10:30 PM'],
-    posterGradient: 'linear-gradient(170deg, #0a0d14 0%, #141e2e 40%, #1e3048 70%, #0a0d14 100%)',
-    backdropGradient: 'linear-gradient(155deg, #0a0d14 0%, #141e2e 50%, #1e3048 100%)',
+    showtimes: ['10:45 AM', '2:30 PM', '6:15 PM', '9:45 PM'],
+    poster: 'https://image.tmdb.org/t/p/w780/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/w1280/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg',
+    posterGradient: 'linear-gradient(160deg, #2b1807 0%, #472608 45%, #0a0602 100%)',
+    backdropGradient: 'linear-gradient(145deg, #2b1807 0%, #472608 50%, #0a0602 100%)',
     featured: false,
+    youtubeId: 'Way9Dexny3w',
+    source: 'curated',
+  },
+  {
+    id: 'inception',
+    title: 'Inception',
+    tagline: 'Your mind is the scene of the crime.',
+    year: 2024,
+    genre: ['Sci-Fi', 'Action', 'Adventure'],
+    rating: 9.0,
+    runtime: '2h 28m',
+    director: 'Christopher Nolan',
+    synopsis: 'A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O., but his tragic past may doom the mission.',
+    cast: [
+      { name: 'Leonardo DiCaprio', role: 'Dom Cobb', photo: 'https://image.tmdb.org/t/p/w185/wo2hJpn04vbtmh0B9utCFdsQhxM.jpg' },
+      { name: 'Joseph Gordon-Levitt', role: 'Arthur', photo: null },
+      { name: 'Elliot Page', role: 'Ariadne', photo: null },
+      { name: 'Tom Hardy', role: 'Eames', photo: null },
+      { name: 'Ken Watanabe', role: 'Saito', photo: null },
+      { name: 'Cillian Murphy', role: 'Robert Fischer', photo: null },
+    ],
+    formats: ['2D', 'IMAX'],
+    showtimes: ['1:15 PM', '4:45 PM', '8:15 PM', '11:15 PM'],
+    poster: 'https://image.tmdb.org/t/p/w780/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/w1280/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg',
+    posterGradient: 'linear-gradient(160deg, #0b1c2b 0%, #15334c 45%, #050b12 100%)',
+    backdropGradient: 'linear-gradient(145deg, #0b1c2b 0%, #15334c 50%, #050b12 100%)',
+    featured: false,
+    youtubeId: 'YoHD9XEInc0',
+    source: 'curated',
+  },
+  {
+    id: 'the-dark-knight',
+    title: 'The Dark Knight',
+    tagline: 'Why so serious?',
+    year: 2024,
+    genre: ['Action', 'Crime', 'Drama'],
+    rating: 9.5,
+    runtime: '2h 32m',
+    director: 'Christopher Nolan',
+    synopsis: 'When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests of his ability to fight injustice.',
+    cast: [
+      { name: 'Christian Bale', role: 'Bruce Wayne / Batman', photo: null },
+      { name: 'Heath Ledger', role: 'Joker', photo: null },
+      { name: 'Aaron Eckhart', role: 'Harvey Dent', photo: null },
+      { name: 'Michael Caine', role: 'Alfred', photo: null },
+      { name: 'Maggie Gyllenhaal', role: 'Rachel Dawes', photo: null },
+      { name: 'Gary Oldman', role: 'Jim Gordon', photo: null },
+    ],
+    formats: ['2D', 'IMAX'],
+    showtimes: ['12:30 PM', '4:00 PM', '7:45 PM', '11:00 PM'],
+    poster: 'https://image.tmdb.org/t/p/w780/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/w1280/nMKdUUepR0i5zn0y1T4CsSB5chy.jpg',
+    posterGradient: 'linear-gradient(160deg, #0d121c 0%, #1a2538 45%, #05070a 100%)',
+    backdropGradient: 'linear-gradient(145deg, #0d121c 0%, #1a2538 50%, #05070a 100%)',
+    featured: false,
+    youtubeId: 'EXeTwQWrcwY',
+    source: 'curated',
+  },
+  {
+    id: 'fight-club',
+    title: 'Fight Club',
+    tagline: 'Mischief. Mayhem. Soap.',
+    year: 2024,
+    genre: ['Drama', 'Thriller'],
+    rating: 8.8,
+    runtime: '2h 19m',
+    director: 'David Fincher',
+    synopsis: 'An insomniac office worker and a devil-may-care soap maker form an underground fight club that evolves into much more.',
+    cast: [
+      { name: 'Brad Pitt', role: 'Tyler Durden', photo: null },
+      { name: 'Edward Norton', role: 'The Narrator', photo: null },
+      { name: 'Helena Bonham Carter', role: 'Marla Singer', photo: null },
+      { name: 'Meat Loaf', role: 'Robert Paulson', photo: null },
+    ],
+    formats: ['2D'],
+    showtimes: ['1:00 PM', '4:30 PM', '8:00 PM', '11:15 PM'],
+    poster: 'https://image.tmdb.org/t/p/w780/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/w1280/hZkgoQYus5vegHoetLkCJzb17zJ.jpg',
+    posterGradient: 'linear-gradient(160deg, #1c0d18 0%, #381a30 45%, #0a0509 100%)',
+    backdropGradient: 'linear-gradient(145deg, #1c0d18 0%, #381a30 50%, #0a0509 100%)',
+    featured: false,
+    youtubeId: 'qtRKDV93JU8',
+    source: 'curated',
+  },
+  {
+    id: 'pulp-fiction',
+    title: 'Pulp Fiction',
+    tagline: 'Just because you are a character doesn’t mean you have character.',
+    year: 2024,
+    genre: ['Crime', 'Thriller', 'Drama'],
+    rating: 8.9,
+    runtime: '2h 34m',
+    director: 'Quentin Tarantino',
+    synopsis: 'The lives of two mob hitmen, a boxer, a gangster and his wife, and a pair of diner bandits intertwine in four tales of violence and redemption.',
+    cast: [
+      { name: 'John Travolta', role: 'Vincent Vega', photo: null },
+      { name: 'Samuel L. Jackson', role: 'Jules Winnfield', photo: null },
+      { name: 'Uma Thurman', role: 'Mia Wallace', photo: null },
+      { name: 'Bruce Willis', role: 'Butch Coolidge', photo: null },
+    ],
+    formats: ['2D'],
+    showtimes: ['11:45 AM', '3:00 PM', '6:30 PM', '10:00 PM'],
+    poster: 'https://image.tmdb.org/t/p/w780/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/w1280/suaEOtk1N1sgg2MTM7oZd2cfVp3.jpg',
+    posterGradient: 'linear-gradient(160deg, #2b1807 0%, #472608 45%, #0a0602 100%)',
+    backdropGradient: 'linear-gradient(145deg, #2b1807 0%, #472608 50%, #0a0602 100%)',
+    featured: false,
+    youtubeId: 's7EdQ4FqbhY',
+    source: 'curated',
   },
 ];
 
-function hasTmdbKey() {
-  return Boolean(import.meta.env.VITE_TMDB_API_KEY);
-}
-
-function getTmdbKey() {
-  return import.meta.env.VITE_TMDB_API_KEY || '';
-}
-
-function fetchTmdbJson(path, params = {}) {
-  const url = new URL(`${TMDB_BASE_URL}${path}`);
-  url.searchParams.set('api_key', getTmdbKey());
-
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') {
-      url.searchParams.set(key, value);
-    }
-  });
-
-  return fetch(url).then((response) => {
-    if (!response.ok) {
-      throw new Error(`TMDB request failed with status ${response.status}`);
-    }
-    return response.json();
-  });
-}
-
-function buildImageUrl(path, size = 'w780') {
-  return path ? `${TMDB_IMAGE_BASE_URL}/${size}${path}` : null;
-}
+// Seed cache with curated movies
+CURATED_MOVIES.forEach((movie) => {
+  movieDetailCache.set(movie.id, movie);
+});
 
 function createGradientSeed(source) {
   const palette = [
@@ -317,8 +305,10 @@ function createGradientSeed(source) {
     ['#1a0f05', '#4a2d15'],
     ['#0a0f1a', '#2b3e66'],
     ['#0a001a', '#330066'],
+    ['#260b1b', '#4d1637'],
+    ['#0f1f14', '#1e3d29'],
   ];
-  const seed = String(source)
+  const seed = String(source || 'movie')
     .split('')
     .reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const [from, to] = palette[seed % palette.length];
@@ -329,179 +319,99 @@ function createGradientSeed(source) {
 }
 
 function formatRuntime(minutes) {
-  if (!minutes) {
-    return 'Runtime TBA';
-  }
-
+  if (!minutes) return '2h 15m';
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
   return `${hours}h ${String(remainingMinutes).padStart(2, '0')}m`;
 }
 
 function getYearFromDate(dateString) {
-  return dateString ? Number(dateString.slice(0, 4)) : new Date().getFullYear();
+  if (!dateString) return 2025;
+  const match = dateString.match(/\b(19\d{2}|20\d{2})\b/);
+  return match ? Number(match[1]) : 2025;
 }
 
 function summarizeOverview(overview) {
-  if (!overview) {
-    return 'Now screening the latest releases.';
-  }
-
+  if (!overview) return 'Now screening exclusively at EOS Cinemas.';
   const trimmed = overview.trim();
   const sentence = trimmed.split(/\.\s+/)[0].trim();
-  if (sentence.length <= 140) {
+  if (sentence.length <= 130) {
     return sentence.endsWith('.') ? sentence : `${sentence}.`;
   }
-
-  return `${sentence.slice(0, 137).trim()}...`;
+  return `${sentence.slice(0, 127).trim()}...`;
 }
 
-function normalizeStaticMovie(movie) {
-  return {
-    ...movie,
-    source: 'static',
-  };
-}
+function normalizeFreeApiMovie(apiMovie) {
+  const id = `api-${apiMovie.id || apiMovie.movie_id}`;
+  const gradients = createGradientSeed(apiMovie.id || apiMovie.original_title);
+  const year = getYearFromDate(apiMovie.release_date);
 
-function normalizeMovieListItem(movie, genresById = {}) {
-  const releaseYear = getYearFromDate(movie.release_date);
-  const genreNames = (movie.genre_ids || []).map((genreId) => genresById[genreId]).filter(Boolean);
-  const gradients = createGradientSeed(movie.id || movie.title);
-
-  return {
-    id: `tmdb-${movie.id}`,
-    tmdbId: movie.id,
-    title: movie.title || movie.original_title || 'Untitled Movie',
-    tagline: summarizeOverview(movie.overview),
-    year: releaseYear,
-    genre: genreNames.length ? genreNames : ['Film'],
-    rating: Number(movie.vote_average?.toFixed(1)) || 0,
-    runtime: 'Runtime TBA',
-    director: 'TMDB',
-    synopsis: movie.overview || 'Synopsis coming soon.',
-    cast: [],
-    formats: DEFAULT_FORMATS,
-    showtimes: DEFAULT_SHOWTIMES,
-    poster: buildImageUrl(movie.poster_path, 'w500'),
-    backdrop: buildImageUrl(movie.backdrop_path, 'w1280'),
-    posterGradient: gradients.posterGradient,
-    backdropGradient: gradients.backdropGradient,
-    featured: false,
-    source: 'tmdb',
-    popularity: movie.popularity || 0,
-    releaseDate: movie.release_date || null,
-  };
-}
-
-function normalizeMovieDetail(movie, genresById = {}) {
-  const gradients = createGradientSeed(movie.id || movie.title);
-  const director = movie.credits?.crew?.find((person) => person.job === 'Director')?.name || 'TMDB';
-  const cast = (movie.credits?.cast || []).slice(0, 6).map((member) => ({
-    name: member.name,
-    role: member.character || 'Cast',
-    photo: buildImageUrl(member.profile_path, 'w185'),
+  const cast = (apiMovie.casts || []).slice(0, 8).map((actor) => ({
+    name: actor.name || actor.original_name || 'Cast Member',
+    role: actor.character || 'Actor',
+    photo: actor.profile_path && actor.profile_path.startsWith('http') ? actor.profile_path : null,
   }));
 
-  return {
-    id: `tmdb-${movie.id}`,
-    tmdbId: movie.id,
-    title: movie.title || movie.original_title || 'Untitled Movie',
-    tagline: movie.tagline || summarizeOverview(movie.overview),
-    year: getYearFromDate(movie.release_date),
-    genre: (() => {
-      const genreNames = (movie.genres || []).map((genre) => genre.name).filter(Boolean);
-      if (genreNames.length) {
-        return genreNames;
-      }
+  const poster = apiMovie.poster_path && apiMovie.poster_path.startsWith('http') ? apiMovie.poster_path : null;
+  const backdrop = apiMovie.backdrop_path && apiMovie.backdrop_path.startsWith('http') ? apiMovie.backdrop_path : poster;
 
-      const mappedGenreNames = (movie.genre_ids || []).map((genreId) => genresById[genreId]).filter(Boolean);
-      return mappedGenreNames.length ? mappedGenreNames : ['Film'];
-    })(),
-    rating: Number(movie.vote_average?.toFixed(1)) || 0,
-    runtime: formatRuntime(movie.runtime),
-    director,
-    synopsis: movie.overview || 'Synopsis coming soon.',
+  const movie = {
+    id,
+    apiId: apiMovie.id,
+    title: apiMovie.original_title || apiMovie.title || 'Featured Film',
+    tagline: summarizeOverview(apiMovie.overview),
+    year,
+    genre: ['Cinema', 'Feature'],
+    rating: Number(Number(apiMovie.vote_average || 7.5).toFixed(1)),
+    runtime: formatRuntime(apiMovie.runtime || 128),
+    director: 'EOS Film Selection',
+    synopsis: apiMovie.overview || 'Experience this masterwork in ultra high-definition at EOS Cinemas.',
     cast,
     formats: DEFAULT_FORMATS,
     showtimes: DEFAULT_SHOWTIMES,
-    poster: buildImageUrl(movie.poster_path, 'w500'),
-    backdrop: buildImageUrl(movie.backdrop_path, 'w1280'),
+    poster,
+    backdrop,
     posterGradient: gradients.posterGradient,
     backdropGradient: gradients.backdropGradient,
     featured: false,
-    source: 'tmdb',
-    releaseDate: movie.release_date || null,
-    runtimeMinutes: movie.runtime || null,
+    source: 'free_api',
   };
+
+  return movie;
 }
 
-function fillWithFallback(primary, fallback, count) {
-  const merged = [...primary];
-  fallback.forEach((movie) => {
-    if (merged.length >= count) {
-      return;
-    }
-    if (!merged.some((item) => item.id === movie.id)) {
-      merged.push(movie);
-    }
-  });
-  return merged.slice(0, count);
-}
-
-function buildStaticCatalog() {
-  const nowShowing = MOVIES.slice(0, 8).map(normalizeStaticMovie);
-  const comingSoon = MOVIES.slice(8, 12).map(normalizeStaticMovie);
-  const trending = [...MOVIES].sort((a, b) => b.rating - a.rating).slice(0, 6).map(normalizeStaticMovie);
+export function buildStaticCatalog() {
+  const nowShowing = CURATED_MOVIES.slice(0, 8);
+  const comingSoon = CURATED_MOVIES.slice(6, 10);
+  const trending = [...CURATED_MOVIES].sort((a, b) => b.rating - a.rating).slice(0, 6);
 
   return {
-    featuredMovie: nowShowing.find((movie) => movie.featured) || nowShowing[0],
+    featuredMovie: CURATED_MOVIES[0],
     nowShowing,
     comingSoon,
     trending,
-    allMovies: MOVIES.map(normalizeStaticMovie),
-    source: 'static',
+    allMovies: CURATED_MOVIES,
+    source: 'curated',
   };
 }
 
-async function loadGenreMap() {
-  if (genreMapPromise) {
-    return genreMapPromise;
+export async function fetchFreeApiMovies(page = 1) {
+  try {
+    const response = await fetch(`${FREE_API_BASE_URL}?page=${page}`);
+    if (!response.ok) {
+      throw new Error(`API error: ${response.status}`);
+    }
+    const data = await response.json();
+    const rawMovies = Array.isArray(data.data) ? data.data : Array.isArray(data) ? data : [];
+    return rawMovies.map(normalizeFreeApiMovie).filter((m) => Boolean(m.poster));
+  } catch (error) {
+    console.warn('Free movie API unavailable, falling back to curated HD catalog:', error.message);
+    return [];
   }
-
-  genreMapPromise = fetchTmdbJson('/genre/movie/list').then((data) => {
-    return (data.genres || []).reduce((accumulator, genre) => {
-      accumulator[genre.id] = genre.name;
-      return accumulator;
-    }, {});
-  });
-
-  return genreMapPromise;
-}
-
-export function getStaticCatalog() {
-  return buildStaticCatalog();
-}
-
-export function getStaticMovieById(id) {
-  return MOVIES.find((movie) => movie.id === id) || null;
-}
-
-export function getMovieById(id) {
-  if (!id) {
-    return null;
-  }
-
-  const cached = movieDetailCache.get(String(id));
-  if (cached) {
-    return cached;
-  }
-
-  return getStaticMovieById(id);
 }
 
 export async function loadLatestMovieCatalog() {
-  if (!hasTmdbKey()) {
-    latestCatalogCache = buildStaticCatalog();
+  if (latestCatalogCache) {
     return latestCatalogCache;
   }
 
@@ -510,119 +420,130 @@ export async function loadLatestMovieCatalog() {
   }
 
   latestCatalogPromise = (async () => {
-    const genresById = await loadGenreMap();
-    const [nowPlayingData, upcomingData, popularData, topRatedData] = await Promise.all([
-      fetchTmdbJson('/movie/now_playing', { page: '1', region: 'US' }),
-      fetchTmdbJson('/movie/upcoming', { page: '1', region: 'US' }),
-      fetchTmdbJson('/movie/popular', { page: '1', region: 'US' }),
-      fetchTmdbJson('/movie/top_rated', { page: '1', region: 'US' }),
-    ]);
+    try {
+      const [page1Movies, page2Movies] = await Promise.all([
+        fetchFreeApiMovies(1),
+        fetchFreeApiMovies(2),
+      ]);
 
-    const nowShowing = fillWithFallback(
-      (nowPlayingData.results || []).map((movie) => normalizeMovieListItem(movie, genresById)),
-      MOVIES.map(normalizeStaticMovie),
-      8
-    );
-    const comingSoon = fillWithFallback(
-      (upcomingData.results || []).map((movie) => normalizeMovieListItem(movie, genresById)),
-      MOVIES.map(normalizeStaticMovie),
-      4
-    );
-    const trending = fillWithFallback(
-      (topRatedData.results || popularData.results || []).map((movie) => normalizeMovieListItem(movie, genresById)),
-      MOVIES.map(normalizeStaticMovie),
-      6
-    );
+      const liveMovies = [...page1Movies, ...page2Movies];
 
-    const featuredMovie =
-      [...nowShowing]
-        .filter((movie) => movie.source === 'tmdb')
-        .sort((a, b) => b.rating - a.rating)[0] ||
-      nowShowing[0] ||
-      buildStaticCatalog().featuredMovie;
+      // Cache all live movies for detail lookups
+      liveMovies.forEach((movie) => {
+        movieDetailCache.set(movie.id, movie);
+        if (movie.apiId) {
+          movieDetailCache.set(String(movie.apiId), movie);
+        }
+      });
 
-    const catalog = {
-      featuredMovie,
-      nowShowing,
-      comingSoon,
-      trending,
-      allMovies: [...nowShowing, ...comingSoon, ...trending],
-      source: 'tmdb',
-    };
+      // Merge curated top blockbusters with live movies
+      const allCombined = [...CURATED_MOVIES];
+      liveMovies.forEach((m) => {
+        if (!allCombined.some((c) => c.title.toLowerCase() === m.title.toLowerCase())) {
+          allCombined.push(m);
+        }
+      });
 
-    latestCatalogCache = catalog;
-    return catalog;
-  })().catch((error) => {
-    latestCatalogCache = buildStaticCatalog();
-    return latestCatalogCache;
-  });
+      const nowShowing = allCombined.slice(0, 8);
+      const comingSoon = allCombined.slice(8, 12).length >= 4 ? allCombined.slice(8, 12) : CURATED_MOVIES.slice(6, 10);
+      const trending = [...allCombined].sort((a, b) => b.rating - a.rating).slice(0, 6);
+      const featuredMovie = CURATED_MOVIES[0];
+
+      const catalog = {
+        featuredMovie,
+        nowShowing,
+        comingSoon,
+        trending,
+        allMovies: allCombined,
+        source: 'live_free_api',
+      };
+
+      latestCatalogCache = catalog;
+      return catalog;
+    } catch (err) {
+      latestCatalogCache = buildStaticCatalog();
+      return latestCatalogCache;
+    }
+  })();
 
   return latestCatalogPromise;
 }
 
 export async function loadMovieById(id) {
-  if (!id) {
-    return null;
+  if (!id) return null;
+  const strId = String(id);
+
+  if (movieDetailCache.has(strId)) {
+    return movieDetailCache.get(strId);
   }
 
-  const normalizedId = String(id);
-  const cached = movieDetailCache.get(normalizedId);
-  if (cached) {
-    return cached;
+  // Check static curated
+  const curated = CURATED_MOVIES.find((m) => m.id === strId || m.title.toLowerCase() === strId.toLowerCase());
+  if (curated) {
+    movieDetailCache.set(strId, curated);
+    return curated;
   }
 
-  const staticMovie = getStaticMovieById(normalizedId);
-  if (staticMovie) {
-    const normalizedStatic = normalizeStaticMovie(staticMovie);
-    movieDetailCache.set(normalizedId, normalizedStatic);
-    return normalizedStatic;
+  // Load catalog to populate cache
+  await loadLatestMovieCatalog();
+  return movieDetailCache.get(strId) || null;
+}
+
+export function searchMovies(query) {
+  if (!query || !query.trim()) {
+    return latestCatalogCache ? latestCatalogCache.allMovies : CURATED_MOVIES;
   }
+  const q = query.toLowerCase().trim();
+  const pool = latestCatalogCache ? latestCatalogCache.allMovies : CURATED_MOVIES;
+  return pool.filter((m) => {
+    return (
+      m.title.toLowerCase().includes(q) ||
+      (m.genre && m.genre.some((g) => g.toLowerCase().includes(q))) ||
+      (m.director && m.director.toLowerCase().includes(q)) ||
+      (m.cast && m.cast.some((c) => c.name.toLowerCase().includes(q)))
+    );
+  });
+}
 
-  if (!hasTmdbKey()) {
-    return null;
-  }
+export function getStaticCatalog() {
+  return buildStaticCatalog();
+}
 
-  const tmdbId = normalizedId.startsWith('tmdb-') ? normalizedId.slice(5) : normalizedId;
-  const [genresById, detailData] = await Promise.all([
-    loadGenreMap(),
-    fetchTmdbJson(`/movie/${tmdbId}`, {
-      append_to_response: 'credits,images',
-    }),
-  ]);
+export function getStaticMovieById(id) {
+  return CURATED_MOVIES.find((m) => m.id === id) || null;
+}
 
-  const normalized = normalizeMovieDetail(detailData, genresById);
-  movieDetailCache.set(normalized.id, normalized);
-  movieDetailCache.set(normalizedId, normalized);
-  movieDetailCache.set(String(tmdbId), normalized);
-  return normalized;
+export function getMovieById(id) {
+  if (!id) return null;
+  return movieDetailCache.get(String(id)) || getStaticMovieById(id) || null;
 }
 
 export function getFeaturedMovie() {
-  return getStaticCatalog().featuredMovie;
+  return (latestCatalogCache || buildStaticCatalog()).featuredMovie;
 }
 
 export function getNowShowing() {
-  return getStaticCatalog().nowShowing;
+  return (latestCatalogCache || buildStaticCatalog()).nowShowing;
 }
 
 export function getComingSoon() {
-  return getStaticCatalog().comingSoon;
+  return (latestCatalogCache || buildStaticCatalog()).comingSoon;
 }
 
 export function getTrending() {
-  return getStaticCatalog().trending;
+  return (latestCatalogCache || buildStaticCatalog()).trending;
 }
 
 export function getAllMovies() {
-  return getStaticCatalog().allMovies;
+  return (latestCatalogCache || buildStaticCatalog()).allMovies;
 }
 
 export function isMovieApiEnabled() {
-  return hasTmdbKey();
+  return true;
 }
 
 export function getLatestCatalogCache() {
   return latestCatalogCache || buildStaticCatalog();
 }
 
-export default MOVIES;
+export default CURATED_MOVIES;
